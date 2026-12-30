@@ -1,0 +1,10 @@
+fastapi
+uvicorn[standard]
+python-multipart
+pypdf
+sentence-transformers
+psycopg[binary]
+pgvector
+groq
+pytest
+httpx
