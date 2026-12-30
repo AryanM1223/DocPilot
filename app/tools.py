@@ -50,6 +50,8 @@ def run_tool(name, arguments, seen):
     try:
         args = json.loads(arguments)
         if name == "search_documents":
+            if not args["query"].strip():
+                return "Error: query is empty"
             hits = search(args["query"])
             for hit in hits:
                 seen[hit["chunk_id"]] = hit

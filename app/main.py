@@ -2,12 +2,19 @@ import hashlib
 import io
 
 from fastapi import FastAPI, HTTPException, UploadFile
+from groq import APIError
+from pydantic import BaseModel
 
+from app.agent import run_agent
 from app.db import connect
 from app.ingest import chunk_pages, embed, extract_pages
 
 app = FastAPI(title="DocPilot")
 MAX_BYTES = 20 * 1024 * 1024
+
+
+class Question(BaseModel):
+    question: str
 
 
 @app.get("/health")
@@ -82,3 +89,13 @@ def delete_document(doc_id: int):
         ).rowcount
     if not deleted:
         raise HTTPException(404, "Document not found.")
+
+
+@app.post("/ask")
+def ask(body: Question):
+    if not body.question.strip():
+        raise HTTPException(422, "Question is empty.")
+    try:
+        return run_agent(body.question)
+    except APIError:
+        raise HTTPException(503, "The language model is unavailable. Try again.")
