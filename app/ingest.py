@@ -1,6 +1,8 @@
 import sys
+from functools import lru_cache
 
 from pypdf import PdfReader
+from sentence_transformers import SentenceTransformer
 
 
 def extract_pages(source):
@@ -15,6 +17,7 @@ def extract_pages(source):
         raise ValueError("This PDF has no readable text. It may be a scan.")
     return pages
 
+
 def chunk_pages(pages, size=800, overlap=150):
     """Return (page_number, text) pairs. A chunk never crosses a page."""
     chunks = []
@@ -27,6 +30,16 @@ def chunk_pages(pages, size=800, overlap=150):
             if start + size >= len(text):
                 break
     return chunks
+
+
+@lru_cache
+def get_model():
+    return SentenceTransformer("all-MiniLM-L6-v2")
+
+
+def embed(texts):
+    return get_model().encode(texts)
+
 
 if __name__ == "__main__":
     path, number = sys.argv[1], int(sys.argv[2])
